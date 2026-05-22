@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V2 Strategy Step — Bug Fix + IA Reimagination — Visual Mockup</title>
+<style>
+  :root {
+    /* GrowthMastery brand tokens */
+    --emerald-50:  #ecfdf5;
+    --emerald-100: #d1fae5;
+    --emerald-200: #a7f3d0;
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;  /* primary */
+    --emerald-600: #059669;  /* primary-strong */
+    --emerald-700: #047857;
+    --gold-400:    #fbbf24;
+    --gold-500:    #f59e0b;
+    --mint-50:     #f0fdf4;
+    --cream-50:    #fdfbf7;
+    --gray-50:     #fafaf9;
+    --gray-100:    #f5f5f4;
+    --gray-200:    #e7e5e4;
+    --gray-400:    #a8a29e;
+    --gray-600:    #57534e;
+    --gray-700:    #44403c;
+    --gray-900:    #1c1917;
+    --red-500:     #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--cream-50);
+    color: var(--gray-900);
+    padding: 32px 24px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1640px; margin: 0 auto; }
+  header.page-header {
+    text-align: center;
+    margin-bottom: 32px;
+    padding: 24px;
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  h1 { font-size: 28px; margin-bottom: 8px; }
+  .subtitle { color: var(--gray-600); font-size: 14px; }
+  .ship-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--emerald-50); color: var(--emerald-700);
+    padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    margin-top: 12px;
+  }
+  .ship-status::before {
+    content: "✓"; font-weight: bold;
+  }
+  .toggle-row {
+    display: flex; justify-content: center; gap: 0; margin: 24px 0 32px 0;
+  }
+  .toggle-btn {
+    background: white;
+    border: 1px solid var(--gray-200);
+    padding: 10px 28px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--gray-700);
+    transition: all 150ms;
+  }
+  .toggle-btn:first-child { border-radius: 8px 0 0 8px; }
+  .toggle-btn:last-child  { border-radius: 0 8px 8px 0; border-left: none; }
+  .toggle-btn.active {
+    background: var(--emerald-600); color: white; border-color: var(--emerald-600);
+  }
+  .legend {
+    display: flex; gap: 24px; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 32px; font-size: 13px; color: var(--gray-600);
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .legend-swatch { width: 16px; height: 16px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.05); }
+  .swatch-band1 { background: #fff; border-color: var(--gray-200); }
+  .swatch-band2 { background: var(--emerald-50); }
+  .swatch-band3 { background: var(--mint-50); }
+  .swatch-fold  { background: repeating-linear-gradient(90deg, var(--red-500) 0 4px, transparent 4px 8px); }
+
+  /* Viewport stack */
+  .viewports {
+    display: grid; gap: 32px;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .viewport {
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .viewport-label {
+    font-size: 13px; color: var(--gray-700); font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .viewport-label small { color: var(--gray-400); font-weight: 400; }
+  .frame {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+  .frame.desktop { width: 540px; }   /* scaled from 1280, ratio ~0.42 */
+  .frame.tablet  { width: 380px; }   /* scaled from 768 */
+  .frame.mobile  { width: 240px; }   /* scaled from 375 */
+
+  /* Builder chrome */
+  .chrome {
+    height: 44px;
+    background: white;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex; align-items: center; padding: 0 12px;
+    font-size: 11px; color: var(--gray-400);
+    gap: 8px;
+  }
+  .chrome::before {
+    content: ""; width: 18px; height: 18px;
+    background: linear-gradient(135deg, var(--emerald-500), var(--emerald-600));
+    border-radius: 4px;
+  }
+  .chrome-tabs { display: flex; gap: 12px; margin-left: 12px; font-size: 10px; }
+  .chrome-tab { color: var(--gray-400); }
+  .chrome-tab.active { color: var(--emerald-600); font-weight: 600; position: relative; }
+  .chrome-tab.active::after {
+    content: ""; position: absolute; bottom: -13px; left: 0; right: 0;
+    height: 2px; background: var(--emerald-500);
+  }
+
+  /* Bands — AFTER state */
+  .after .band1-strip {
+    margin: 12px;
+    padding: 10px 14px;
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .check-chip {
+    width: 18px; height: 18px; border-radius: 999px;
+    background: var(--emerald-100); color: var(--emerald-700);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: bold; flex-shrink: 0;
+  }
+  .locked-label { font-weight: 600; color: var(--gray-900); }
+  .locked-archetype { color: var(--emerald-700); }
+  .reasoning-toggle { color: var(--gray-400); font-size: 10px; }
+  .strip-actions { margin-left: auto; display: flex; gap: 8px; font-size: 10px; color: var(--emerald-600); }
+
+  .after .band2-header {
+    margin: 16px 12px 8px 12px;
+  }
+  .band2-h2 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .band2-subtitle { font-size: 10px; color: var(--gray-600); }
+
+  .after .band2-cards {
+    margin: 0 12px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .after .frame.mobile .band2-cards { grid-template-columns: 1fr; }
+
+  .card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 14px;
+    position: relative;
+    min-height: 110px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .card.primary {
+    border-left: 4px solid var(--emerald-500);
+    box-shadow: 0 4px 12px rgba(16,185,129,0.18);
+  }
+  .start-here-badge {
+    position: absolute; top: -8px; right: 12px;
+    background: var(--gold-500); color: white;
+    font-size: 9px; font-weight: 700; padding: 3px 8px;
+    border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .card-title { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+  .card-blurb { font-size: 9.5px; color: var(--gray-600); line-height: 1.4; }
+  .card.locked .card-title { color: var(--gray-400); }
+  .card.locked .card-blurb { color: var(--gray-400); }
+  .lock-icon {
+    position: absolute; top: 12px; right: 12px;
+    color: var(--gray-400); font-size: 12px;
+  }
+  .status-pill {
+    display: inline-block; margin-top: 6px;
+    font-size: 8.5px; font-weight: 600; padding: 2px 6px; border-radius: 999px;
+    background: var(--gray-100); color: var(--gray-600);
+  }
+
+  /* FOLD line */
+  .fold-line {
+    margin: 18px 12px;
+    border-top: 1.5px dashed var(--red-500);
+    position: relative;
+  }
+  .fold-line::after {
+    content: "↑ FOLD (1280×720 desktop)"; position: absolute;
+    top: -14px; right: 4px;
+    background: var(--cream-50); padding: 0 6px;
+    font-size: 9px; color: var(--red-500); font-weight: 600;
+  }
+  .frame.tablet .fold-line::after { content: "↑ FOLD (tablet)"; }
+  .frame.mobile .fold-line::after { content: "↑ FOLD (mobile)"; }
+
+  /* Below-fold preview */
+  .below-fold {
+    margin: 8px 12px 12px 12px;
+    opacity: 0.55;
+  }
+  .ghost-cta {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: rgba(16,185,129,0.05);
+    border: 1px solid rgba(16,185,129,0.15);
+    border-radius: 8px;
+    text-align: center;
+    font-size: 10.5px; font-weight: 600; color: var(--emerald-700);
+  }
+  .ghost-helper {
+    font-size: 9px; color: var(--gray-600);
+    margin-top: 6px; padding: 0 4px; text-align: center;
+    line-height: 1.4;
+  }
+  .archive-strip {
+    margin-top: 8px;
+    background: var(--mint-50);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 10px; color: var(--emerald-700);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* BEFORE state */
+  .before .lock-card-old {
+    margin: 12px;
+    border: 1.5px solid var(--emerald-200);
+    border-radius: 10px;
+    background: white;
+    padding: 16px;
+  }
+  .before .lock-card-old .lock-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--emerald-50); color: var(--emerald-700);
+    font-size: 9px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .before .lock-card-old h3 { font-size: 13px; margin-bottom: 6px; }
+  .before .lock-card-old p { font-size: 9.5px; color: var(--gray-600); line-height: 1.5; margin-bottom: 8px; }
+  .before .lock-card-old .accordion {
+    border-top: 1px solid var(--gray-200); padding-top: 8px;
+    font-size: 10px; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .before .lock-card-old .actions {
+    margin-top: 10px;
+    display: flex; gap: 10px; font-size: 10px; color: var(--emerald-700);
+  }
+  .before .why-section {
+    margin: 12px;
+    padding: 8px 4px;
+  }
+  .before .why-section h4 { font-size: 11px; margin-bottom: 4px; }
+  .before .why-section p { font-size: 9px; color: var(--gray-600); line-height: 1.5; }
+  .before .continue-cta {
+    margin: 12px;
+    background: var(--emerald-600);
+    color: white;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-weight: 700; font-size: 11px;
+    display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: 0 4px 12px rgba(16,185,129,0.25);
+  }
+  .before .below-fold-old {
+    margin: 0 12px 12px 12px;
+    opacity: 0.5;
+    padding-top: 16px;
+    border-top: 1.5px dashed var(--red-500);
+    position: relative;
+  }
+  .before .below-fold-old::before {
+    content: "↑ FOLD — user sees Continue-to-Build above; misses asset section";
+    position: absolute; top: -7px; left: 50%; transform: translateX(-50%);
+    background: var(--cream-50); padding: 0 6px;
+    font-size: 9px; color: var(--red-500); font-weight: 600;
+    white-space: nowrap;
+  }
+  .before .frame.tablet .below-fold-old::before,
+  .before .frame.mobile .below-fold-old::before {
+    content: "↑ FOLD";
+  }
+  .before .archive-old {
+    background: var(--mint-50);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 9px; color: var(--emerald-700);
+    margin-bottom: 8px;
+  }
+
+  /* Annotations */
+  .annotations {
+    margin-top: 28px;
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .annotations h3 { font-size: 16px; margin-bottom: 16px; }
+  .annotations h4 { font-size: 13px; margin: 16px 0 6px 0; color: var(--emerald-700); }
+  .annotations ul { list-style: none; }
+  .annotations li {
+    padding: 6px 0; font-size: 13px; color: var(--gray-700); line-height: 1.6;
+  }
+  .annotations li strong { color: var(--gray-900); }
+  .annotations code {
+    background: var(--gray-100); padding: 1px 6px; border-radius: 4px;
+    font-size: 12px; font-family: 'SF Mono', Monaco, monospace;
+  }
+
+  /* Visibility toggling */
+  .view-after .before-views { display: none; }
+  .view-before .after-views { display: none; }
+
+  @media (max-width: 1300px) {
+    .viewports { grid-template-columns: 1fr; gap: 48px; }
+    .frame.desktop { width: 100%; max-width: 700px; }
+    .frame.tablet { width: 100%; max-width: 500px; }
+    .frame.mobile { width: 100%; max-width: 320px; }
+  }
+</style>
+</head>
+<body class="view-after">
+  <div class="container">
+    <header class="page-header">
+      <h1>V2 Strategy Step — Bug Fix + IA Reimagination</h1>
+      <p class="subtitle">Council-approved spec · Atlas <code style="background:transparent;color:var(--emerald-700);font-weight:600">APPROVAL: SHIP</code> · plan gist <code>c305fce</code></p>
+      <span class="ship-status">Ready for Joe's /ship authorization</span>
+    </header>
+
+    <div class="toggle-row">
+      <button class="toggle-btn" id="before-btn">Before (today — broken)</button>
+      <button class="toggle-btn active" id="after-btn">After (proposed)</button>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="legend-swatch swatch-band1"></span> Band 1 — Compact Confirmation</div>
+      <div class="legend-item"><span class="legend-swatch swatch-band2"></span> Band 2 — Asset Hero (the new above-fold focus)</div>
+      <div class="legend-item"><span class="legend-swatch swatch-band3"></span> Band 3 — Quiet Forward (CTA + archive)</div>
+      <div class="legend-item"><span class="legend-swatch swatch-fold"></span> Fold line</div>
+    </div>
+
+    <!-- ================ AFTER VIEWS ================ -->
+    <div class="after-views">
+      <div class="viewports after">
+
+        <!-- DESKTOP -->
+        <div class="viewport">
+          <div class="viewport-label">Desktop <small>1280×720 (laptop, hardest fold)</small></div>
+          <div class="frame desktop">
+            <div class="chrome">
+              GrowthMastery.ai
+              <div class="chrome-tabs">
+                <span class="chrome-tab">Context ✓</span>
+                <span class="chrome-tab">Brand ✓</span>
+                <span class="chrome-tab active">Strategy</span>
+                <span class="chrome-tab">Flow</span>
+                <span class="chrome-tab">Traffic</span>
+              </div>
+            </div>
+            <div class="band1-strip">
+              <span class="check-chip">✓</span>
+              <span class="locked-label">Locked in:</span>
+              <span class="locked-archetype">Evergreen webinar</span>
+              <span class="reasoning-toggle">▾ Show reasoning</span>
+              <span class="strip-actions">Switch · Clone · Saved (5) →</span>
+            </div>
+            <div class="band2-header">
+              <div class="band2-h2">Build your webinar assets</div>
+              <div class="band2-subtitle">Your script anchors the whole funnel. We'll draft it from your business profile in about 90 seconds.</div>
+            </div>
+            <div class="band2-cards">
+              <div class="card primary">
+                <span class="start-here-badge">Start here</span>
+                <div class="card-title">Your webinar script</div>
+                <div class="card-blurb">CONNECT → TEACH → INVITE (60 slides). We'll draft from your business profile in 90 sec. Click to start.</div>
+                <span class="status-pill">Not started</span>
+              </div>
+              <div class="card locked">
+                <span class="lock-icon">🔒</span>
+                <div class="card-title">Your Gamma deck</div>
+                <div class="card-blurb">A designed 60-slide deck rendered from your approved script. Pick a theme; Gamma generates in 2–5 min.</div>
+                <span class="status-pill">Finish your script first</span>
+              </div>
+            </div>
+            <div class="fold-line"></div>
+            <div class="below-fold">
+              <div class="ghost-cta">Skip ahead to Build →</div>
+              <div class="ghost-helper">You haven't started your webinar script yet. Building it now means your Build step will have something to show — but you can also come back for it later.</div>
+              <div class="archive-strip">
+                <span>📁 Saved strategies (5)</span>
+                <span>View archive →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLET -->
+        <div class="viewport">
+          <div class="viewport-label">Tablet <small>768×1024</small></div>
+          <div class="frame tablet">
+            <div class="chrome">GrowthMastery.ai</div>
+            <div class="band1-strip" style="flex-wrap:wrap;">
+              <span class="check-chip">✓</span>
+              <span class="locked-label">Locked in:</span>
+              <span class="locked-archetype">Evergreen webinar</span>
+              <span class="reasoning-toggle">▾</span>
+              <span class="strip-actions" style="margin-left:0;margin-top:4px;width:100%;">Switch · Clone · Saved (5) →</span>
+            </div>
+            <div class="band2-header">
+              <div class="band2-h2">Build your webinar assets</div>
+              <div class="band2-subtitle">Your script anchors the funnel. ~90 sec to draft.</div>
+            </div>
+            <div class="band2-cards">
+              <div class="card primary">
+                <span class="start-here-badge">Start here</span>
+                <div class="card-title">Your webinar script</div>
+                <div class="card-blurb">60-slide CONNECT → TEACH → INVITE flow.</div>
+                <span class="status-pill">Not started</span>
+              </div>
+              <div class="card locked">
+                <span class="lock-icon">🔒</span>
+                <div class="card-title">Your Gamma deck</div>
+                <div class="card-blurb">Designed deck from your approved script.</div>
+                <span class="status-pill">Locked</span>
+              </div>
+            </div>
+            <div class="fold-line"></div>
+            <div class="below-fold">
+              <div class="ghost-cta">Skip ahead to Build →</div>
+              <div class="ghost-helper">Come back for the script anytime.</div>
+              <div class="archive-strip">
+                <span>📁 Saved (5)</span><span>View →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MOBILE -->
+        <div class="viewport">
+          <div class="viewport-label">Mobile <small>375×667</small></div>
+          <div class="frame mobile">
+            <div class="chrome" style="font-size:9px;">GM.ai</div>
+            <div class="band1-strip" style="flex-wrap:wrap; padding:8px 10px;">
+              <span class="check-chip" style="width:14px;height:14px;font-size:8px;">✓</span>
+              <span class="locked-label" style="font-size:10px;">Locked in:</span>
+              <span class="locked-archetype" style="font-size:10px;">Evergreen webinar</span>
+              <span style="margin-left:auto;color:var(--gray-400);">⋯</span>
+            </div>
+            <div class="band2-header">
+              <div class="band2-h2" style="font-size:12px;">Build your webinar assets</div>
+              <div class="band2-subtitle" style="font-size:9px;">~90 sec to draft from your profile.</div>
+            </div>
+            <div class="band2-cards">
+              <div class="card primary" style="padding:10px;">
+                <span class="start-here-badge" style="font-size:8px;">Start here</span>
+                <div class="card-title">Your webinar script</div>
+                <div class="card-blurb">CONNECT → TEACH → INVITE flow.</div>
+                <span class="status-pill">Not started</span>
+              </div>
+            </div>
+            <div class="fold-line"></div>
+            <div class="below-fold">
+              <div class="card locked" style="padding:10px;margin-bottom:8px;">
+                <span class="lock-icon" style="font-size:10px;">🔒</span>
+                <div class="card-title" style="font-size:10px;">Your Gamma deck</div>
+              </div>
+              <div class="ghost-cta">Skip ahead to Build →</div>
+              <div class="archive-strip"><span>📁 Saved (5)</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================ BEFORE VIEWS ================ -->
+    <div class="before-views">
+      <div class="viewports before">
+
+        <!-- DESKTOP BEFORE -->
+        <div class="viewport">
+          <div class="viewport-label">Desktop <small>1280×720 — TODAY (broken)</small></div>
+          <div class="frame desktop">
+            <div class="chrome">
+              GrowthMastery.ai
+              <div class="chrome-tabs">
+                <span class="chrome-tab">Context ✓</span>
+                <span class="chrome-tab">Brand ✓</span>
+                <span class="chrome-tab active">Strategy</span>
+                <span class="chrome-tab">Flow</span>
+                <span class="chrome-tab">Traffic</span>
+              </div>
+            </div>
+            <div class="lock-card-old">
+              <div class="lock-pill">🔒 Locked in</div>
+              <h3>Run an evergreen webinar, then enroll</h3>
+              <p>One strategy runs your funnel at a time. 5 previous setups saved.</p>
+              <p>A pre-recorded training your audience watches on demand the moment they register. Once you've validated the talk live, evergreen lets the same proven sequence convert 24/7...</p>
+              <div class="accordion">▼ Why we suggest this for your offer</div>
+              <div class="actions"><span>Switch strategy</span> · <span>Or start fresh — clone</span></div>
+            </div>
+            <div class="why-section">
+              <h4>Why we lock the strategy</h4>
+              <p>Each strategy is a distinct customer journey with its own pages and follow-up sequences...</p>
+            </div>
+            <div style="text-align:right; padding-right:12px;">
+              <span class="continue-cta">Continue to Build →</span>
+            </div>
+            <div class="below-fold-old">
+              <div class="archive-old">📁 Saved strategies (5) — View archive →</div>
+              <div style="font-size:10px; font-weight:700; margin-top:8px;">Pick your customer journey, then build your assets</div>
+              <div style="font-size:9px; color:var(--gray-600); margin: 4px 0 8px 0;">Your webinar funnel hinges on two things — the script people watch and the deck behind it.</div>
+              <div class="band2-cards" style="margin:0;">
+                <div class="card primary"><div class="card-title">Your webinar script</div><span class="status-pill">Not started</span></div>
+                <div class="card locked"><div class="card-title">Your Gamma deck</div><span class="lock-icon">🔒</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLET BEFORE -->
+        <div class="viewport">
+          <div class="viewport-label">Tablet <small>768×1024 — TODAY</small></div>
+          <div class="frame tablet">
+            <div class="chrome">GrowthMastery.ai</div>
+            <div class="lock-card-old">
+              <div class="lock-pill">🔒 Locked in</div>
+              <h3>Run an evergreen webinar, then enroll</h3>
+              <p>A pre-recorded training your audience watches on demand...</p>
+              <div class="accordion">▼ Why we suggest this</div>
+              <div class="actions"><span>Switch</span> · <span>Clone</span></div>
+            </div>
+            <div class="why-section">
+              <h4>Why we lock the strategy</h4>
+              <p>Each strategy is a distinct customer journey...</p>
+            </div>
+            <div style="text-align:right; padding-right:12px;">
+              <span class="continue-cta">Continue to Build →</span>
+            </div>
+            <div class="below-fold-old">
+              <div class="archive-old">📁 Saved (5)</div>
+              <div style="font-size:10px;font-weight:700;">Pick + build assets</div>
+              <div class="band2-cards" style="margin-top:6px;">
+                <div class="card primary"><div class="card-title">Webinar script</div></div>
+                <div class="card locked"><div class="card-title">Gamma deck</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MOBILE BEFORE -->
+        <div class="viewport">
+          <div class="viewport-label">Mobile <small>375×667 — TODAY</small></div>
+          <div class="frame mobile">
+            <div class="chrome" style="font-size:9px;">GM.ai</div>
+            <div class="lock-card-old" style="padding:10px;">
+              <div class="lock-pill" style="font-size:8px;">🔒 Locked in</div>
+              <h3 style="font-size:11px;">Run an evergreen webinar...</h3>
+              <p style="font-size:8px;">Pre-recorded training your audience watches on demand...</p>
+              <div class="accordion" style="font-size:8px;">▼ Why we suggest</div>
+            </div>
+            <div class="why-section">
+              <h4 style="font-size:10px;">Why we lock</h4>
+              <p style="font-size:8px;">Distinct customer journey...</p>
+            </div>
+            <div style="text-align:center; padding:0 12px;">
+              <span class="continue-cta" style="display:block;font-size:10px;">Continue to Build →</span>
+            </div>
+            <div class="below-fold-old">
+              <div style="font-size:9px;font-weight:700;">Pick + build assets</div>
+              <div class="card primary" style="padding:8px;margin-top:6px;">
+                <div class="card-title" style="font-size:10px;">Webinar script</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="annotations">
+      <h3>What changes and why</h3>
+
+      <h4>🐛 Bug fix (Luma-verified root cause)</h4>
+      <ul>
+        <li><strong>Today:</strong> Clicking "Your webinar script" → POST to <code>/api/generate/deck-structure</code> drops the <code>businessProfileId</code> parameter → 400 error → toast "Couldn't generate script — please try again" — no retry succeeds.</li>
+        <li><strong>After:</strong> <code>WatchScriptStep</code> + <code>VslScriptStep</code> send the canonical POST body (LIFTed verbatim from working Classic Builder step 3). <strong>Defense-in-depth:</strong> the endpoint self-resolves <code>businessProfileId</code> from <code>projectId</code> server-side, so this entire bug class closes forever (3 same-class incidents in 60 days).</li>
+        <li>Empty-profile edge case: card surfaces gated state with one-click route back to Context — and Context greets returning user with archetype-aware copy <em>"Finish your profile so we can craft your webinar script — we'll bring you right back."</em></li>
+      </ul>
+
+      <h4>🎨 IA reimagination — Option 4.5: Compact Confirmation → Asset Hero → Quiet Forward</h4>
+      <ul>
+        <li><strong>Band 1 (~88px desktop):</strong> the strategy lock-in compresses to a one-line strip — <code>✓ Locked in: Evergreen webinar · ▾ Show reasoning · Switch · Clone · Saved (N) →</code>. Trust signals preserved; visual weight drops by ~70%.</li>
+        <li><strong>Band 2 (HERO):</strong> the asset workspace becomes the above-fold focus. Header upgraded to <em>"Build your webinar assets"</em> (archetype-aware). Primary card differentiated: 4px emerald accent stripe + <code>shadow-emerald-md</code> + gold "Start here" badge. Empty-state copy invites action: <em>"We'll draft your script from your business profile in about 90 seconds. Click to start."</em></li>
+        <li><strong>Band 3 (below the assets):</strong> Continue-to-Build CTA repositioned below the work. State-aware:
+          <ul style="margin-left:24px;">
+            <li><code>not_started</code> → ghost <em>"Skip ahead to Build →"</em> with helper line preserving user agency</li>
+            <li><code>in_progress</code> / <code>ready</code> → emerald hero <em>"Continue to Build →"</em></li>
+            <li>Never disabled, never trapping</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h4>📐 Above-fold verification at every viewport</h4>
+      <ul>
+        <li><strong>Desktop 1280×720:</strong> compact strip + asset header + BOTH cards visible without scrolling (~520px used of ~600px usable; ~80px of next row peeks → invites scroll).</li>
+        <li><strong>Tablet 768×1024:</strong> compact strip (wraps to 2 lines) + header + both cards above fold.</li>
+        <li><strong>Mobile 375×667:</strong> compact strip (chip + label row 1; switch/clone in <code>⋯</code> overflow) + header + primary card above fold; secondary card + CTA below fold (acceptable — mobile users scroll natively).</li>
+      </ul>
+
+      <h4>🛡️ Safety preserved</h4>
+      <ul>
+        <li>Switch strategy, clone funnel, archive panel, "Why we lock" reasoning — all still present, just rearranged. Existing tests (<code>v5-strategy-switch.spec.ts</code>, <code>plan-c-strategy-step.spec.ts</code>, <code>strategy-no-autolock-on-view.spec.ts</code>) must continue to pass.</li>
+        <li>F11 invariant (48px restore-touch in expanded archive panel) preserved.</li>
+        <li>Bible compliance: emerald + gold tokens only; no purple, no off-brand. Hover, focus rings, lock-icon contrast all audited (§8 +4 rows).</li>
+        <li>Heart-Centered earned-not-asserted: D13 makes the Context return-banner ship as part of the plan (verified non-existent today).</li>
+      </ul>
+
+      <h4>✅ 16 programmatic acceptance gates (D1–D14 + D3.1, D8.1)</h4>
+      <ul>
+        <li>D2: POST body assertion — <code>businessProfileId</code> is uuid + <code>presentationType</code> matches archetype</li>
+        <li>D3.1: schema-check, blocking — <code>business_profiles.funnel_project_id</code> uniqueness verified before merge</li>
+        <li>D5: above-fold invariant — primary card header top ≤ fold_y − 80px at 1280×720</li>
+        <li>D8.1: agent-browser walk asserts StrategySwitchPreview modal contains "Pages that carry over" reassurance text</li>
+        <li>D13: Context page contract — <code>useSearchParams()</code> for <code>?return=strategy&reason=&lt;archetype&gt;-script-context</code> with reason-aware banner copy + <code>router.push</code> back to strategy</li>
+        <li>D14: header-copy honesty review — locked into review process to prevent benefit-driven framing inflation</li>
+        <li>… all 16 are runnable checks (Playwright, vitest, grep, agent-browser screenshot). No textual "looks good" gates.</li>
+      </ul>
+
+      <p style="margin-top:20px; padding-top:16px; border-top:1px solid var(--gray-200); font-size:13px; color:var(--gray-600); text-align:center;">
+        Full spec at <a href="https://gist.github.com/jmcveen/c305fce17a01590067b12b41917e5c89" style="color:var(--emerald-700); font-weight:600;">gist.github.com/jmcveen/c305fce17a01590067b12b41917e5c89</a> · ~5 Luma-min build estimate · plan-only until Joe authorizes /ship
+      </p>
+    </div>
+
+  </div>
+
+<script>
+  const beforeBtn = document.getElementById('before-btn');
+  const afterBtn = document.getElementById('after-btn');
+  const body = document.body;
+  beforeBtn.addEventListener('click', () => {
+    body.classList.add('view-before');
+    body.classList.remove('view-after');
+    beforeBtn.classList.add('active');
+    afterBtn.classList.remove('active');
+  });
+  afterBtn.addEventListener('click', () => {
+    body.classList.add('view-after');
+    body.classList.remove('view-before');
+    afterBtn.classList.add('active');
+    beforeBtn.classList.remove('active');
+  });
+</script>
+</body>
+</html>
